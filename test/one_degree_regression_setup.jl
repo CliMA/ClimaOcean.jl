@@ -32,7 +32,7 @@ function regression_summary(simulation)
 
     return Dict("mean_temperature" => global_mean(T),
                 "mean_salinity" => global_mean(S),
-                "mean_surface_temperature" => global_mean(view(T, :, :, Nz)),
+                "surface_temperature_integral" => global_integral(view(T, :, :, Nz)),
                 "mean_sea_level" => global_mean(η),
                 "temperature_variance" => global_variance(T),
                 "salinity_variance" => global_variance(S),
