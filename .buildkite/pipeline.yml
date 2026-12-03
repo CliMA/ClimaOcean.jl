@@ -11,6 +11,7 @@ env:
   JULIA_NUM_PRECOMPILE_TASKS: 8
   JULIA_DEPOT_PATH: "${BUILDKITE_BUILD_PATH}/${BUILDKITE_PIPELINE_SLUG}/depot/default:"
   NUMERICALEARTH_DATA_DIRECTORY: "${BUILDKITE_BUILD_PATH}/numericalearth-data"
+  DATADEPS_ALWAYS_ACCEPT: "true"
 
 steps:
   - label: "🏕️ initialize"
