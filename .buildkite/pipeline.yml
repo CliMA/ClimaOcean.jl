@@ -17,7 +17,9 @@ steps:
     key: "init"
     command:
       - "echo '--- Instantiate the test environment'"
-      - "julia --project=test -e 'using Pkg; Pkg.instantiate(verbose=true)'"
+      # git clones in the depot can be left broken by the scratch purge, and the git sources are cloned again
+      - "julia -e 'rm(joinpath(first(DEPOT_PATH), \"clones\"); force = true, recursive = true)'"
+      - "julia --project=test -e 'using Pkg; Pkg.instantiate(verbose=true, allow_autoprecomp=false)'"
       - "julia --project=test -e 'using Pkg; Pkg.precompile(strict=true); Pkg.status()'"
       - "julia --project=test -e 'using CUDA; CUDA.precompile_runtime()'"
       - "echo '--- Download the one-degree regression data'"
