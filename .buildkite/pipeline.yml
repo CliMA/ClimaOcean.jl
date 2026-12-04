@@ -10,15 +10,22 @@ env:
   OMPI_MCA_opal_warn_on_missing_libcuda: 0
   JULIA_NUM_PRECOMPILE_TASKS: 8
   JULIA_DEPOT_PATH: "${BUILDKITE_BUILD_PATH}/${BUILDKITE_PIPELINE_SLUG}/depot/default:"
+  NUMERICALEARTH_DATA_DIRECTORY: "${BUILDKITE_BUILD_PATH}/numericalearth-data"
+  DATADEPS_ALWAYS_ACCEPT: "true"
 
 steps:
   - label: "🏕️ initialize"
     key: "init"
     command:
       - "echo '--- Instantiate the test environment'"
-      - "julia --project=test -e 'using Pkg; Pkg.instantiate(verbose=true)'"
+      # git clones in the depot can be left broken by the scratch purge, and the git sources are cloned again
+      - "julia -e 'rm(joinpath(first(DEPOT_PATH), \"clones\"); force = true, recursive = true)'"
+      # instantiate without a manifest leaves the git-sourced NumericalEarth uninstalled and its extensions out of the manifest
+      - "julia --project=test -e 'using Pkg; Pkg.instantiate(verbose=true, allow_autoprecomp=false); Pkg.resolve()'"
       - "julia --project=test -e 'using Pkg; Pkg.precompile(strict=true); Pkg.status()'"
       - "julia --project=test -e 'using CUDA; CUDA.precompile_runtime()'"
+      - "echo '--- Download the one-degree regression data'"
+      - "julia --project=test -e 'include(\"test/one_degree_regression_setup.jl\"); one_degree_regression_simulation(CPU())'"
     concurrency: 1
     concurrency_group: 'depot/climaocean-ci'
     agents:
