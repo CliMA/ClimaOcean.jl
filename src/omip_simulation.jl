@@ -10,7 +10,7 @@ horizontal_viscosity(timescale) = HorizontalScalarBiharmonicDiffusivity(ν = bih
 function ocean_closure(ocean)
     background_mixing = VerticalScalarDiffusivity(κ = ocean.background_diffusivity, ν = ocean.background_viscosity)
     closures = (ocean.vertical_mixing, ocean.eddy_closure, horizontal_viscosity(ocean.biharmonic_timescale),
-                background_mixing)
+                ocean.lateral_friction, background_mixing)
     return filter(!isnothing, closures)
 end
 
