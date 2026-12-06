@@ -1,0 +1,21 @@
+env:
+  JULIA_VERSION: "1.12.1"
+  TARTARUS_HOME: "/storage5/buildkite-agent"
+  JULIA_DEPOT_PATH: "$TARTARUS_HOME/.julia-climaocean-docs:"
+  JULIA_PKG_SERVER_REGISTRY_PREFERENCE: eager
+  JULIA_NUM_PRECOMPILE_TASKS: 8
+  TMPDIR: "$TARTARUS_HOME/tmp"
+
+steps:
+  - label: "📖 documentation"
+    key: "docs"
+    command:
+      - "echo '--- Instantiate the documentation environment'"
+      - "$TARTARUS_HOME/julia-$JULIA_VERSION/bin/julia --color=yes --project=docs -e 'using Pkg; Pkg.instantiate(verbose=true)'"
+      - "echo '--- Build and deploy the documentation'"
+      - "$TARTARUS_HOME/julia-$JULIA_VERSION/bin/julia --color=yes --project=docs docs/make.jl"
+    concurrency: 1
+    concurrency_group: 'depot/climaocean-docs'
+    timeout_in_minutes: 120
+    agents:
+      queue: ClimaOcean-docs
