@@ -4,7 +4,7 @@ at one, one quarter and one twelfth of a degree, and evaluates them against obse
 """
 module ClimaOcean
 
-export OneDegree, QuarterDegree, TwelfthDegree, OMIPConfiguration,
+export OneDegree, QuarterDegree, TwelfthDegree, OMIPConfiguration, OMp25Closure,
        omip_simulation, add_omip_diagnostics!,
        TimeStepSchedule, TotalWaterNormalization, henyey_diffusivity,
        OMIPOutput, omip_figures,
@@ -24,13 +24,18 @@ using Oceananigans
 using Oceananigans.Units
 using Oceananigans: fields
 using Oceananigans.Architectures: architecture, cpu_architecture, on_architecture
-using Oceananigans.Grids: λnode, φnode, znode
+using Oceananigans.BuoyancyFormulations: ∂z_b
+using Oceananigans.Coriolis: fᶠᶠᵃ
+using Oceananigans.Grids: λnode, φnode, znode, peripheral_node, surface_kernel_parameters
 using Oceananigans.ImmersedBoundaries: inactive_node
 using Oceananigans.Models: buoyancy_operation
-using Oceananigans.Operators: Az, Axᶠᶜᶜ, Ayᶜᶠᶜ, Δzᶜᶜᶜ, Δz⁻¹ᶜᶠᶜ, δzᵃᵃᶜ, ℑxᶜᵃᵃ, ℑxᶠᵃᵃ, ℑyᵃᶜᵃ, ℑyᵃᶠᵃ
-using Oceananigans.TurbulenceClosures: IsopycnalSkewSymmetricDiffusivity, κ_ϵSyᶜᶠᶠ
+using Oceananigans.Operators: Az, Axᶠᶜᶜ, Ayᶜᶠᶜ, Δzᶜᶜᶜ, Δz⁻¹ᶜᶠᶜ, δzᵃᵃᶜ, ℑxᶜᵃᵃ, ℑxᶠᵃᵃ, ℑyᵃᶜᵃ, ℑyᵃᶠᵃ,
+                             Δxᶜᶜᶜ, Δyᶜᶜᶜ, Δzᶜᶜᶠ, ℑxyᶜᶜᵃ, ℑxyᶠᶠᵃ, ∂xᶜᶜᶜ, ∂yᶜᶜᶜ, ∂xᶠᶠᶜ, ∂yᶠᶠᶜ, div_xyᶜᶜᶜ, ζ₃ᶠᶠᶜ
+using Oceananigans.TurbulenceClosures: IsopycnalSkewSymmetricDiffusivity, κ_ϵSyᶜᶠᶠ, AbstractScalarDiffusivity,
+                                       ExplicitTimeDiscretization, HorizontalFormulation, buoyancy_force,
+                                       buoyancy_tracers, δ★ᶜᶜᶜ, ζ★ᶠᶠᶜ
 using Oceananigans.TurbulenceClosures.TKEBasedVerticalDiffusivities: CATKEMixingLength
-using Oceananigans.Utils: prettysummary
+using Oceananigans.Utils: launch!, prettysummary
 
 using NumericalEarth
 using NumericalEarth.DataWrangling: SurfaceFluxRestoring, ConservativeSurfaceFluxRestoring,
@@ -55,6 +60,7 @@ using WorldOceanAtlasTools: WorldOceanAtlasTools
 
 using Dates: DateTime
 using JLD2: ZstdFilter
+using KernelAbstractions: @index, @kernel
 using Printf: @sprintf
 
 include("Observations/Observations.jl")
@@ -62,6 +68,7 @@ using .Observations: BoyerMontegutMonthly, HadISSTMonthly, NCEPMonthly
 
 include("initial_conditions.jl")
 include("time_step_schedule.jl")
+include("omp25_lateral_friction.jl")
 include("configurations.jl")
 include("omip_simulation.jl")
 include("diagnostics.jl")
