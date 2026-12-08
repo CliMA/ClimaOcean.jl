@@ -7,8 +7,9 @@
 horizontal_viscosity(::Nothing) = nothing
 horizontal_viscosity(timescale) = HorizontalScalarBiharmonicDiffusivity(ν = biharmonic_viscosity, discrete_form = true, parameters = timescale)
 
-function ocean_closure(ocean)
-    background_mixing = VerticalScalarDiffusivity(κ = ocean.background_diffusivity, ν = ocean.background_viscosity)
+function ocean_closure(ocean, grid)
+    background_mixing = VerticalScalarDiffusivity(κ = background_diffusivity(ocean.background_diffusivity, grid),
+                                                  ν = ocean.background_viscosity)
     closures = (ocean.vertical_mixing, ocean.eddy_closure, horizontal_viscosity(ocean.biharmonic_timescale),
                 background_mixing)
     return filter(!isnothing, closures)
@@ -57,7 +58,7 @@ function omip_ocean(grid, configuration; river_routing = nothing)
                                   momentum_advection = ocean.momentum_advection,
                                   tracer_advection = (T = ocean.tracer_advection, S = ocean.tracer_advection),
                                   free_surface = SplitExplicitFreeSurface(grid; substeps = ocean.barotropic_substeps),
-                                  closure = ocean_closure(ocean),
+                                  closure = ocean_closure(ocean, grid),
                                   reference_density = ocean.reference_density,
                                   radiative_forcing = TwoColorRadiation(grid; chlorophyll),
                                   river_routing,
