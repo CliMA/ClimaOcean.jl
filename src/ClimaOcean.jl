@@ -24,7 +24,8 @@ using Oceananigans
 using Oceananigans.Units
 using Oceananigans: fields
 using Oceananigans.Architectures: architecture, cpu_architecture, on_architecture
-using Oceananigans.Grids: λnode, φnode, znode
+using Oceananigans.BoundaryConditions: fill_halo_regions!
+using Oceananigans.Grids: λnode, φnode, znode, node
 using Oceananigans.ImmersedBoundaries: inactive_node
 using Oceananigans.Models: buoyancy_operation
 using Oceananigans.Operators: Az, Axᶠᶜᶜ, Ayᶜᶠᶜ, Δzᶜᶜᶜ, Δz⁻¹ᶜᶠᶜ, δzᵃᵃᶜ, ℑxᶜᵃᵃ, ℑxᶠᵃᵃ, ℑyᵃᶜᵃ, ℑyᵃᶠᵃ
