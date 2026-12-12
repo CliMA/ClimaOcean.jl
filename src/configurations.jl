@@ -48,6 +48,7 @@ Ocean
 - `eddy_closure`: the Gent-McWilliams and Redi closure, or `nothing`. Default: `nothing`.
 - `biharmonic_timescale`: timescale on which the biharmonic viscosity damps the grid scale, or `nothing`.
   Default: `nothing`.
+- `lateral_friction`: a horizontal viscosity closure, such as [`OMp25Closure`](@ref), or `nothing`. Default: `nothing`.
 - `momentum_advection`: Default: `WENOVectorInvariant()`, vertically implicit where the Courant number exceeds one.
 - `tracer_advection`: advection of temperature and salinity. Default: seventh-order `WENO`, vertically implicit
   where the Courant number exceeds one.
@@ -122,6 +123,7 @@ function OMIPConfiguration(; name = "omip",
                              background_viscosity = 3e-5,
                              eddy_closure = nothing,
                              biharmonic_timescale = nothing,
+                             lateral_friction = nothing,
                              momentum_advection = WENOVectorInvariant(time_discretization = vertically_implicit_advection),
                              tracer_advection = WENO(order = 7, time_discretization = vertically_implicit_advection),
                              barotropic_substeps = 300,
@@ -164,7 +166,7 @@ function OMIPConfiguration(; name = "omip",
     grid = (; dataset, vertical_coordinate, Nz, minimum_depth, polar_cap_latitude)
 
     ocean = (; vertical_mixing, background_diffusivity, background_viscosity, eddy_closure, biharmonic_timescale,
-               momentum_advection, tracer_advection, barotropic_substeps, reference_density, chlorophyll_dataset,
+               lateral_friction, momentum_advection, tracer_advection, barotropic_substeps, reference_density, chlorophyll_dataset,
                initial_condition_dataset, salinity_restoring_dataset, salinity_restoring_piston_velocity,
                total_water_normalization, river_mouth_diffusivity, river_mouth_mixing_depth)
 
@@ -260,6 +262,7 @@ function Base.show(io::IO, configuration::OMIPConfiguration)
     print(io, "OMIPConfiguration ", configuration.name, " on ", summary(grid.dataset), " with ", grid.Nz, " levels", '\n',
           "├── eddy closure: ", summary(ocean.eddy_closure), '\n',
           "├── biharmonic timescale: ", timescale_summary(ocean.biharmonic_timescale), '\n',
+          "├── lateral friction: ", summary(ocean.lateral_friction), '\n',
           "├── background diffusivity: ", prettysummary(ocean.background_diffusivity), '\n',
           "├── minimum depth: ", grid.minimum_depth, " m, polar cap latitude: ", prettysummary(grid.polar_cap_latitude), '\n',
           "├── forcing: ", summary(forcing.dataset), '\n',
