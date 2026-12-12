@@ -2,15 +2,17 @@ using ClimaOcean
 using Oceananigans
 using CUDA
 using Oceananigans.Units
+using NumericalEarth: RepeatYearJRA55
 using Dates: DateTime
 using TOML
 
 regression_architecture = parse(Bool, get(ENV, "GPU_TEST", "false")) ? GPU() : CPU()
 regression_reference_path = joinpath(@__DIR__, "one_degree_regression_reference.toml")
 
+# The repeat-year forcing downloads quickly, while the multi-year forcing server is too slow for CI
 function one_degree_regression_simulation(arch)
-    simulation = omip_simulation(OneDegree(); arch, diagnostics = false,
-                                 dates = (DateTime(1958, 1, 1), DateTime(1958, 2, 1)))
+    simulation = omip_simulation(OneDegree(forcing_dataset = RepeatYearJRA55()); arch, diagnostics = false,
+                                 dates = (DateTime(1990, 1, 1), DateTime(1990, 2, 1)))
     simulation.stop_iteration = 100
     return simulation
 end
@@ -32,7 +34,7 @@ function regression_summary(simulation)
 
     return Dict("mean_temperature" => global_mean(T),
                 "mean_salinity" => global_mean(S),
-                "mean_surface_temperature" => global_mean(view(T, :, :, Nz)),
+                "surface_temperature_integral" => global_integral(view(T, :, :, Nz)),
                 "mean_sea_level" => global_mean(η),
                 "temperature_variance" => global_variance(T),
                 "salinity_variance" => global_variance(S),

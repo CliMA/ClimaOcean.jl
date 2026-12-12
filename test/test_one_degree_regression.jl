@@ -12,9 +12,9 @@ using Test
 
     # Printed so that a reference can be taken from the log of a run
     @info "One-degree regression summary on $architecture_name"
-    TOML.print(Dict(architecture_name => summary); sorted = true)
+    TOML.print(summary; sorted = true)
 
-    reference = TOML.parsefile(regression_reference_path)[architecture_name]
+    reference = TOML.parsefile(regression_reference_path)
 
     for (name, value) in reference
         @testset "$name" begin
