@@ -205,6 +205,20 @@ The latitude-dependent internal-wave diffusivity of [Henyey et al. (1986)](@cite
 """
 @inline henyey_diffusivity(λ, φ, z, t) = max(2e-6, 1e-5 * abs(sind(φ)))
 
+@inline henyey_diffusivityᶜᶜᶠ(i, j, k, grid) = henyey_diffusivity(node(i, j, k, grid, Center(), Center(), Face())..., 0)
+
+# The background diffusivity the ocean's closure is built with. `henyey_diffusivity` does not vary in depth or time,
+# so it is stored as a field reduced in z, which spares the tracer tendency kernels a node lookup and a `sind` on
+# every vertical face of every tracer. The field is not flat in x, because latitude varies along i on a tripolar grid.
+background_diffusivity(κ, grid) = κ
+
+function background_diffusivity(::typeof(henyey_diffusivity), grid)
+    κ = Field(KernelFunctionOperation{Center, Center, Nothing}(henyey_diffusivityᶜᶜᶠ, grid))
+    compute!(κ)
+    fill_halo_regions!(κ)
+    return κ
+end
+
 # Exponential vertical spacing over `extent` whose top cell is `surface_spacing` thick
 function surface_refined_exponential_discretization(Nz, extent, surface_spacing)
     top_spacing(scale) = extent * expm1(extent / Nz / scale) / expm1(extent / scale)
