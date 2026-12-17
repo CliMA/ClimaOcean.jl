@@ -76,13 +76,36 @@ function omip_ocean(grid, configuration; river_routing = nothing)
     return simulation, salinity_flux
 end
 
+sea_ice_grid(grid, ::Nothing) = grid
+
+# The ocean grid with the columns between two latitudes turned to land, which the active cells map then skips
+function sea_ice_grid(grid, latitudes)
+    FT = eltype(grid)
+    south, north = convert.(FT, latitudes)
+    underlying_grid = grid.underlying_grid
+
+    latitude = Field{Center, Center, Nothing}(underlying_grid)
+    set!(latitude, (λ, φ) -> φ)
+
+    φ = interior(latitude)
+    ocean_bottom_height = interior(bottom_height_field(grid))
+    land_height = convert(FT, 100)
+
+    bottom_height = Field{Center, Center, Nothing}(underlying_grid)
+    interior(bottom_height) .= ifelse.((south .< φ) .& (φ .< north), land_height, ocean_bottom_height)
+
+    return ImmersedBoundaryGrid(underlying_grid, GridFittedBottom(bottom_height); active_cells_map = true)
+end
+
 """
     omip_sea_ice(grid, ocean, configuration)
 
-The sea ice simulation of `configuration` on `grid`, coupled to `ocean` and starting from its initial condition.
+The sea ice simulation of `configuration`, coupled to `ocean` and starting from its initial condition, on `grid`
+with the columns between the `sea_ice_immersed_latitudes` of `configuration` turned to land.
 """
 function omip_sea_ice(grid, ocean, configuration)
     sea_ice = configuration.sea_ice
+    grid = sea_ice_grid(grid, sea_ice.immersed_latitudes)
     dynamics = sea_ice_dynamics(grid, ocean; sea_ice_ocean_drag_reference_depth = sea_ice.ocean_drag_reference_depth)
     itd_shape = UniformThicknessDistribution(categories = sea_ice.thickness_categories)
 
