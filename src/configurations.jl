@@ -72,6 +72,9 @@ Sea ice
 - `sea_ice_conductivity`: [W m⁻¹ K⁻¹]. Default: 2.
 - `sea_ice_thickness_categories`: number of uniform thickness categories through which snow and ice conduct heat.
   Default: 4.
+- `sea_ice_immersed_latitudes`: the `(south, north)` latitudes [ᵒN] between which the sea ice grid is turned to
+  land, so that the sea ice is computed only poleward of them, or `nothing` for the sea ice to share the ocean grid.
+  Default: `nothing`.
 - `sea_ice_initial_condition`: the sea ice thickness and concentration the sea ice starts from. Default: the ECCO
   state estimate of January 1993.
 
@@ -137,6 +140,7 @@ function OMIPConfiguration(; name = "omip",
                              sea_ice_ocean_drag_reference_depth = 6,
                              sea_ice_conductivity = 2,
                              sea_ice_thickness_categories = 4,
+                             sea_ice_immersed_latitudes = nothing,
                              sea_ice_initial_condition = MetadataSet((:sea_ice_thickness, :sea_ice_concentration);
                                                                      dataset = ECCO4Monthly(),
                                                                      date = DateTime(1993, 1, 1)),
@@ -170,7 +174,7 @@ function OMIPConfiguration(; name = "omip",
 
     sea_ice = (; advection = sea_ice_advection, ocean_drag_reference_depth = sea_ice_ocean_drag_reference_depth,
                  conductivity = sea_ice_conductivity, thickness_categories = sea_ice_thickness_categories,
-                 initial_condition = sea_ice_initial_condition)
+                 immersed_latitudes = sea_ice_immersed_latitudes, initial_condition = sea_ice_initial_condition)
 
     interfaces = (; atmosphere_ocean_fluxes, atmosphere_sea_ice_fluxes, atmosphere_ocean_interface_specific_humidity,
                     atmosphere_sea_ice_interface_specific_humidity, sea_ice_ocean_heat_transfer_coefficient,
