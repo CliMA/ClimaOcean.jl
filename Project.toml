@@ -29,6 +29,10 @@ Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"
 [extensions]
 ClimaOceanMakieExt = ["Makie", "GeoMakie"]
 
+[sources]
+Oceananigans = {url = "https://github.com/CliMA/Oceananigans.jl", rev = "ncc/simplify-source"}
+NumericalEarth = {url = "https://github.com/NumericalEarth/NumericalEarth.jl", rev = "main"}
+
 [compat]
 ClimaSeaIce = "0.7.2"
 ConservativeRegridding = "0.2"
@@ -40,8 +44,8 @@ GibbsSeaWater = "0.1.4"
 JLD2 = "0.6"
 Makie = "0.24"
 NCDatasets = "0.12, 0.13, 0.14"
-NumericalEarth = "0.9.6"
-Oceananigans = "0.117.2"
+NumericalEarth = "0.9.6, 0.10"
+Oceananigans = "0.117.2, 0.120"
 Printf = "1"
 Statistics = "1"
 WorldOceanAtlasTools = "0.6"

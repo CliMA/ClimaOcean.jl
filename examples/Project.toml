@@ -7,6 +7,7 @@ MPI = "da04e1cc-30fd-572f-bb4f-1f8673147195"
 Oceananigans = "9e8cae18-63c1-5223-a75c-80ca9d6e9a09"
 
 [sources]
+Oceananigans = {url = "https://github.com/CliMA/Oceananigans.jl", rev = "ncc/simplify-source"}
 ClimaOcean = {path = ".."}
 
 [compat]
